@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Secure Login</title>
+
+  <style>
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f3f4f6;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: #ffffff;
+      padding: 32px;
+      border-radius: 12px;
+      width: 360px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+
+    h2 {
+      text-align: center;
+      color: #1f2937;
+      margin-bottom: 24px;
+      font-weight: 600;
+      font-size: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #6b7280;
+      box-shadow: 0 0 0 2px rgba(107,114,128,0.2);
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 12px;
+      background: linear-gradient(135deg, #4b5563, #374151);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: linear-gradient(135deg, #374151, #1f2937);
+    }
+
+    .error {
+      color: #dc2626;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .success {
+      color: #16a34a;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .dashboard {
+      text-align: center;
+    }
+
+    .dashboard p {
+      color: #6b7280;
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(17, 24, 39, 0.55);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(4px);
+      z-index: 999;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      text-align: center;
+      width: 280px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    .modal-content p {
+      margin-bottom: 16px;
+      color: #1f2937;
+      font-weight: 500;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- Modal -->
+<div id="modal" class="modal hidden">
+  <div class="modal-content">
+    <p>Welcome to the Platform</p>
+    <button type="button" onclick="closeModal()">Dismiss</button>
+  </div>
+</div>
+
+<!-- Login -->
+<div id="loginPage" class="container">
+  <h2>Secure Account Access</h2>
+
+  <input id="email" placeholder="Email Address">
+  <input id="password" type="password" placeholder="Password">
+
+  <div id="errorMsg" class="error"></div>
+  <div id="successMsg" class="success hidden"></div>
+
+  <button onclick="login()">Sign In</button>
+</div>
+
+<!-- Admin Dashboard -->
+<div id="adminDashboard" class="container hidden dashboard">
+  <h2>Administrator Dashboard</h2>
+  <p>User Management</p>
+  <button onclick="logout()">Logout</button>
+</div>
+
+<!-- User Dashboard -->
+<div id="userDashboard" class="container hidden dashboard">
+  <h2>Dashboard Overview</h2>
+  <p>Profile Settings</p>
+  <button onclick="logout()">Logout</button>
+</div>
+
+<script>
+  const users = {
+    "admin1@email.com": { password: "validPass", role: "Admin" },
+    "user1@email.com": { password: "validPass", role: "Standard User" },
+    "user2@email.com": { password: "validPass", role: "Standard User" }
+  };
+
+  // Show modal randomly (guard condition)
+  window.onload = () => {
+    const modal = document.getElementById("modal");
+
+    if (Math.random() > 0.5) {
+      modal.classList.remove("hidden");
+    }
+
+    // Click outside modal closes it
+    modal.addEventListener("click", function(e) {
+      if (e.target.id === "modal") {
+        closeModal();
+      }
+    });
+  };
+
+  function closeModal() {
+    const modal = document.getElementById("modal");
+    modal.classList.add("hidden");
+    modal.style.display = "none";
+  }
+
+  function login() {
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+    const errorMsg = document.getElementById("errorMsg");
+    const successMsg = document.getElementById("successMsg");
+
+    errorMsg.innerText = "";
+    successMsg.innerText = "";
+    successMsg.classList.add("hidden");
+
+    // Validation
+    if (!email || !password) {
+      errorMsg.innerText = "Both email and password are required.";
+      return;
+    }
+
+    const user = users[email];
+
+    // Invalid credentials
+    if (!user || user.password !== password) {
+      errorMsg.innerText = "Invalid email or password. Please try again.";
+      return;
+    }
+
+    // Success
+    successMsg.innerText = "Successful login! Welcome back.";
+    successMsg.classList.remove("hidden");
+
+    // Delay before redirect (important for testing)
+    setTimeout(() => {
+      document.getElementById("loginPage").classList.add("hidden");
+
+      if (user.role === "Admin") {
+        document.getElementById("adminDashboard").classList.remove("hidden");
+      } else {
+        document.getElementById("userDashboard").classList.remove("hidden");
+      }
+    }, 800);
+  }
+
+  function logout() {
+    document.getElementById("adminDashboard").classList.add("hidden");
+    document.getElementById("userDashboard").classList.add("hidden");
+    document.getElementById("loginPage").classList.remove("hidden");
+  }
+</script>
+
+</body>
+</html>
